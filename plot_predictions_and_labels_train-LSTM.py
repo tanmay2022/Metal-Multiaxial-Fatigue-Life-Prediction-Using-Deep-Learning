@@ -3,7 +3,7 @@ import pandas as pd
 
 df = pd.read_csv("predictions_and_labels_train-LSTM.csv")
 
-plt.plot(df['Label'],df['Prediction'],'.')
+plt.loglog(10**df['Label'],10**df['Prediction'],'.')
 #plt.plot(test_loss_list, label = 'test_loss')
 plt.xlabel('Measured')
 plt.ylabel('Estimated')
