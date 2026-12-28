@@ -56,7 +56,7 @@ from sklearn.neural_network import MLPRegressor
 # In[49]:
 
 
-pd_train = pd.read_csv("data_all_strain-controlled.csv") #,nrows=100000)#Change this path to your own path 
+pd_train = pd.read_csv("data/data_all_strain-controlled.csv") #,nrows=100000)#Change this path to your own path 
 pd_train.head()
 
 
@@ -90,7 +90,7 @@ pd_train.info()
 # In[54]:
 
 
-csv_path = 'All data_Strain/'#Change this path to your own path
+csv_path = 'data/All data_Strain/'#Change this path to your own path
 
 
 # In[55]:

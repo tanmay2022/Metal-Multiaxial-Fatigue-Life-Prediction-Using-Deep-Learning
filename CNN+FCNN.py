@@ -56,7 +56,7 @@ from sklearn.neural_network import MLPRegressor
 # In[4]:
 
 
-pd_train = pd.read_csv("data_all_strain-controlled.csv") #,nrows=100000)#Change this path to your own path 
+pd_train = pd.read_csv("data/data_all_strain-controlled.csv") #,nrows=100000)#Change this path to your own path 
 pd_train.head()
 
 
@@ -90,7 +90,7 @@ pd_train.info()
 # In[9]:
 
 
-csv_path = 'All data_Strain/'#Change this path to your own path
+csv_path = 'data/All data_Strain/'#Change this path to your own path
 
 
 # In[10]:
@@ -464,6 +464,69 @@ best_model.load_state_dict(torch.load('best_model_weights_CNN.pth'))
 best_model.eval()  # Set the model to evaluation mode and disable the impact of Dropout and Batch Normalization
 
 
+##############################################################################
+
+
+import torch
+import onnx
+
+# Load the best trained model
+best_model = big_model
+best_model.load_state_dict(
+    torch.load(
+        'best_model_weights_CNN.pth',
+        map_location=device
+    )
+)
+
+best_model.eval()
+
+# Create dummy inputs using your training data shapes
+dummy_structural = torch.randn(
+    1, x_train.shape[1],
+    dtype=torch.float32
+).to(device)
+
+dummy_sequence = torch.randn(
+    1,
+    csv_value_train.shape[1],
+    csv_value_train.shape[2],
+    dtype=torch.float32
+).to(device)
+
+# Export to ONNX
+onnx_filename = "best_model_CNN.onnx"
+
+torch.onnx.export(
+    best_model,
+    (dummy_structural, dummy_sequence),
+    onnx_filename,
+    export_params=True,
+    opset_version=17,
+    do_constant_folding=True,
+    input_names=[
+        "structural_features",
+        "strain_sequence"
+    ],
+    output_names=["predicted_Nf"],
+    dynamic_axes={
+        "structural_features": {0: "batch_size"},
+        "strain_sequence": {0: "batch_size"},
+        "predicted_Nf": {0: "batch_size"}
+    },
+    dynamo=False
+)
+
+# Validate ONNX model
+onnx_model = onnx.load(onnx_filename)
+onnx.checker.check_model(onnx_model)
+
+print("ONNX model successfully exported!")
+print("Saved as:", onnx_filename)
+
+
+##############################################################################
+
 # In[38]:
 
 
@@ -527,7 +590,7 @@ import csv
 
 
 data_to_write2 = np.column_stack((predict_array, label_array, csv_files_test))#Change this line to decide which information you want to write in the CSV file
-csv_filename = "predictions_and_labels_train.csv"
+csv_filename = "predictions_and_labels_train-CNN.csv"
 with open(csv_filename, 'w', newline='') as csvfile:
     writer = csv.writer(csvfile)
 
